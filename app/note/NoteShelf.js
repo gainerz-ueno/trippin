@@ -5,7 +5,7 @@ import { listPages, listGuides, guideUrls } from '../cloud';
 
 const NEED = 2; // eガイドブックにまとめられるeタビセツの枚数
 
-export default function NoteShelf({ user, onSignIn, onMakeNote, onMakeGuide, refreshKey }) {
+export default function NoteShelf({ user, onSignIn, onMakeNote, onMakeGuide, onMakeMatome, refreshKey }) {
   const [pages, setPages] = useState(null); // null＝読み込み中
   const [guides, setGuides] = useState(0);
   const [urls, setUrls] = useState({});
@@ -35,6 +35,7 @@ export default function NoteShelf({ user, onSignIn, onMakeNote, onMakeGuide, ref
           <b className="sh-title">旅の1枚、<br />eタビセツを作ろう</b>
           <span className="sh-lead">行った場所の写真と感想で、インスタに映える1枚に</span>
           <button type="button" className="nm-open shelf-make" onClick={onMakeNote}>eタビセツを作る</button>
+          {onMakeMatome && <button type="button" className="shelf-sub shelf-matome" onClick={onMakeMatome}>行ったお店を1枚の画像にまとめる</button>}
         </div>
         <div className="sh-pics" aria-hidden="true">
           <img src="/note/taste-yumekawa.jpg" alt="" />

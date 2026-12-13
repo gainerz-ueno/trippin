@@ -11,6 +11,7 @@ import { guessCountry } from './lib/country-guess';
 const NoteMaker = dynamic(() => import('./note/NoteMaker'), { ssr: false });
 const GuideMaker = dynamic(() => import('./note/GuideMaker'), { ssr: false });
 const NoteShelf = dynamic(() => import('./note/NoteShelf'), { ssr: false });
+const MatomeMaker = dynamic(() => import('./note/matome/MatomeMaker'), { ssr: false });
 import { safeUrl } from './lib/safeurl';
 import { api, jaError, mapsLink } from './lib/api';
 import { addPhotos, listPhotos, deletePhoto, deletePhotosOf } from './photos';
@@ -1827,7 +1828,10 @@ export default function Home() {
           )}
           {tab === 'done' && !noteOpen && doneTotal > 0 && (
             <NoteShelf user={user} onSignIn={() => signIn()} refreshKey={shelfKey}
-              onMakeNote={() => setNoteOpen('note')} onMakeGuide={() => setNoteOpen('guide')} />
+              onMakeNote={() => setNoteOpen('note')} onMakeGuide={() => setNoteOpen('guide')} onMakeMatome={() => setNoteOpen('matome')} />
+          )}
+          {tab === 'done' && noteOpen === 'matome' && (
+            <MatomeMaker items={items} folders={allFolders} trip={trip} unsorted={UNSORTED} onClose={() => setNoteOpen(false)} />
           )}
           {tab === 'done' && noteOpen === 'guide' && (
             <GuideMaker items={items} folders={allFolders} trip={trip} user={user} onSignIn={() => signIn()} onClose={() => { setNoteOpen(false); setShelfKey((k) => k + 1); }} unsorted={UNSORTED} souvenirs={souvenirs} />

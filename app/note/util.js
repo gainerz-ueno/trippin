@@ -35,7 +35,9 @@ export async function accessToken() {
 // 画面の部品をそのまま画像（PNG）にする
 export async function renderNode(node, size, fontId) {
   const { toBlob } = await import('html-to-image');
-  const fontEmbedCSS = await embedCss(fontId, (node.textContent || '') + '0123456789');
+  // fontId は1つでも、複数（配列）でもよい
+  const text = (node.textContent || '') + '0123456789';
+  const fontEmbedCSS = (await Promise.all([].concat(fontId).map((id) => embedCss(id, text)))).join('\n');
   await Promise.all([...node.querySelectorAll('img')].map((img) => (img.decode ? img.decode().catch(() => {}) : null)));
   const opts = { width: size.w, height: size.h, pixelRatio: 1, fontEmbedCSS, skipAutoScale: true };
   let blob = await toBlob(node, opts);
