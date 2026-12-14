@@ -31,7 +31,7 @@ export function qrSvg(url = APP_URL) {
   const q = makeQr(url);
   const m = 2; // 余白（白）
   const s = q.size + m * 2;
-  return `<svg class="mt-qrsvg" viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges" role="img" aria-label="Tabibiのダウンロード用QRコード"><rect width="${s}" height="${s}" fill="#fff"/><path transform="translate(${m} ${m})" d="${qrPath(q)}" fill="#3B2A45"/></svg>`;
+  return `<svg class="mt-qrsvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" width="170" height="170" style="width:170px;height:170px" shape-rendering="crispEdges" role="img" aria-label="Tabibiのダウンロード用QRコード"><rect width="${s}" height="${s}" fill="#fff"/><path transform="translate(${m} ${m})" d="${qrPath(q)}" fill="#3B2A45"/></svg>`;
 }
 
 // data = { title, sub, dateText, spots:[{name, category, photo, lat, lng}], osm }
@@ -42,7 +42,7 @@ export function matomeHtml(data, { appUrl = APP_URL } = {}) {
   const bbox = mapBbox(withPos, spots.length);
   const mapSvg = bbox ? cuteMapSvg({ osm: data.osm || null, bbox, spots: withPos, W: MAP_W, H: L.mapInnerH }) : '';
   const lastWide = L.cols === 2 && spots.length % 2 === 1; // 奇数のとき、最後の1枚は真ん中に
-  const cells = spots.map((s, i) => `<div class="mt-cell${lastWide && i === spots.length - 1 ? ' wide' : ''}">${polaroid({ n: s.n, name: s.name, kind: iconKind(s.category), label: s.category, photo: s.photo, tilt: TILTS[i % TILTS.length], tapeColor: TAPES[i % TAPES.length], style: `--ph-h:${L.photoH}px;--pol-w:${L.polW}px` })}</div>`).join('');
+  const cells = spots.map((s, i) => `<div class="mt-cell${lastWide && i === spots.length - 1 ? ' wide' : ''}">${polaroid({ n: s.n, name: s.name, kind: iconKind(s.category), label: s.category, photo: s.photo, tilt: TILTS[i % TILTS.length], tapeColor: TAPES[i % TAPES.length], style: `--ph-h:${L.photoH}px;--pol-w:${L.polW}px`, iconPx: Math.min(104, Math.round(L.photoH * 0.42)) })}</div>`).join('');
   return `<div class="mt" style="width:${MATOME_SIZE.w}px;height:${MATOME_SIZE.h}px">
 <header class="mt-head" style="height:${HEAD_H}px">${sticker('star', 'left:52px;top:34px;width:84px;transform:rotate(-14deg)')}${sticker('heart', 'right:60px;top:26px;width:76px;transform:rotate(12deg)')}${sticker('spark', 'right:176px;top:140px;width:46px')}
 <p class="mt-sub"><span>${esc(data.sub || '行ったお店まとめ')}</span></p>

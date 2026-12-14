@@ -15,7 +15,7 @@
 .mt-date{font-size:28px;color:#B9779A;letter-spacing:.08em}
 
 .mt-stk{position:absolute;display:block;filter:drop-shadow(0 3px 3px rgba(107,49,73,.25))}
-.mt-stk svg{display:block;width:100%;height:auto;overflow:visible;stroke:#fff;stroke-width:7;stroke-linejoin:round;paint-order:stroke}
+.mt-stk svg{display:block;overflow:visible;stroke:#fff;stroke-width:7;stroke-linejoin:round;paint-order:stroke}
 
 .mt-grid{flex:none;display:grid;grid-template-columns:1fr 1fr;column-gap:40px;margin:auto 0}
 .mt-cell{position:relative;display:flex;align-items:flex-start;justify-content:center}
@@ -25,7 +25,7 @@
 .mt-noph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 14px;text-align:center;
   background:repeating-linear-gradient(135deg,#FFEEF4 0 18px,#FFF8E1 18px 36px);color:#B9779A;font-size:30px;overflow:hidden}
 .mt-noph span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-.mt-icon{width:min(104px,calc(var(--ph-h,260px) * .42));height:auto}
+.mt-icon{display:block;flex:none}
 .mt-pol figcaption{height:84px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:31px;line-height:1.12;text-align:center;color:#6B3149;padding:12px 4px 0;overflow:hidden;overflow-wrap:anywhere}
 .mt-no{position:absolute;left:-14px;top:-14px;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#FF8FB1;color:#fff;font-size:32px;font-weight:400;border:5px solid #fff;box-shadow:0 3px 6px rgba(107,49,73,.28)}
 .mt-tape{position:absolute;left:50%;top:-18px;width:132px;height:38px;margin-left:-66px;transform:rotate(-3deg);opacity:.92;z-index:2;

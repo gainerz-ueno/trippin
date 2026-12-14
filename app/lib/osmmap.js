@@ -40,7 +40,7 @@ export function overpassQuery(b) {
   const box = `${b.s.toFixed(5)},${b.w.toFixed(5)},${b.n.toFixed(5)},${b.e.toFixed(5)}`;
   const wide = b.n - b.s > 0.06 || b.e - b.w > 0.06; // 広いときは大きい道だけ（データを小さく）
   const hw = wide ? 'motorway|trunk|primary|secondary' : 'motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|pedestrian';
-  return `[out:json][timeout:12][maxsize:4000000];(way["highway"~"^(${hw})$"](${box});way["natural"="water"](${box});way["waterway"="river"](${box});way["leisure"~"^(park|garden)$"](${box}););out geom qt 600;`;
+  return `[out:json][timeout:18][maxsize:4000000];(way["highway"~"^(${hw})$"](${box});way["natural"="water"](${box});way["waterway"="river"](${box});way["leisure"~"^(park|garden)$"](${box}););out geom qt 600;`;
 }
 
 export function parseOverpass(json) {
@@ -56,15 +56,29 @@ export function parseOverpass(json) {
   return out;
 }
 
-export async function fetchOsm(bbox, fetchFn = fetch, timeoutMs = 14000) {
-  try {
-    const r = await fetchFn('https://overpass-api.de/api/interpreter', {
-      method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: 'data=' + encodeURIComponent(overpassQuery(bbox)), signal: AbortSignal.timeout(timeoutMs),
-    });
-    if (!r.ok) return null;
-    return parseOverpass(await r.json());
-  } catch { return null; }
+// 公開の Overpass サーバーは混んでいると 429／504 を返したり、200 のまま「remark: runtime error」と空の結果を返したりする。
+// 1か所だけに頼ると本番で取れなくなるので、複数のサーバーに同時に問い合わせ、最初に道が取れたものを使う。
+export const OVERPASS_URLS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+];
+
+async function fetchOne(url, bbox, fetchFn, timeoutMs) {
+  const r = await fetchFn(url, {
+    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: 'data=' + encodeURIComponent(overpassQuery(bbox)), signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!r.ok) throw new Error('overpass ' + r.status);
+  const json = await r.json();
+  if (json?.remark && /error|timed out|out of memory/i.test(json.remark)) throw new Error('overpass remark');
+  const d = parseOverpass(json);
+  if (!d.roads.length && !d.water.length && !d.parks.length) throw new Error('overpass empty'); // 空は失敗扱い（別のサーバーに任せる）
+  return d;
+}
+
+export async function fetchOsm(bbox, fetchFn = fetch, timeoutMs = 20000, urls = OVERPASS_URLS) {
+  try { return await Promise.any(urls.map((u) => fetchOne(u, bbox, fetchFn, timeoutMs))); } catch { return null; }
 }
 
 const f1 = (x) => Math.round(x * 10) / 10;

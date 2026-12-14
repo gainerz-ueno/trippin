@@ -23,7 +23,8 @@ export function iconKind(cat) {
   if (cat === '観光') return 'camera';
   return 'pin';
 }
-export const iconSvg = (kind) => `<svg class="mt-icon" viewBox="0 0 100 100" aria-hidden="true">${ICON_BODY[kind] || ICON_BODY.pin}</svg>`;
+// 写真がない札のイラスト。大きさは写真の高さ（--ph-h）から決める（CSS の min() に頼らず、px を明記する）
+export const iconSvg = (kind, px = 104) => `<svg class="mt-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${px}" height="${px}" style="width:${px}px;height:${px}px" aria-hidden="true">${ICON_BODY[kind] || ICON_BODY.pin}</svg>`;
 
 // シール（ふちが白くて、ちょっと浮いたもの）
 const STICKER = {
@@ -33,21 +34,24 @@ const STICKER = {
   spark: '<path d="M50 6c4 24 8 32 44 44-36 12-40 20-44 44-4-24-8-32-44-44C42 38 46 30 50 6z" fill="#C9B8F0"/>',
   cloud: '<path d="M26 74a18 18 0 0 1 2-36 24 24 0 0 1 46 6 16 16 0 0 1-2 30z" fill="#BFE3F5"/>',
 };
-export const sticker = (kind, style = '') => `<span class="mt-stk" style="${esc(style)}"><svg viewBox="0 0 100 100" aria-hidden="true">${STICKER[kind] || STICKER.star}</svg></span>`;
+// 画像にするとき（html-to-image）は CSS の「幅100%・高さ自動」が効かず、SVG が画像の横幅いっぱいに広がることがあった。
+// そのため、シールの SVG には width・height を属性と style の両方で px 指定する（正方形の viewBox なので高さ＝幅）
+export const stickerPx = (style = '') => { const m = /(?:^|;)\s*width:\s*(\d+(?:\.\d+)?)px/.exec(style); return m ? Number(m[1]) : 80; };
+export const sticker = (kind, style = '') => { const w = stickerPx(style); return `<span class="mt-stk" style="${esc(style)};height:${w}px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${w}" height="${w}" style="width:${w}px;height:${w}px" aria-hidden="true">${STICKER[kind] || STICKER.star}</svg></span>`; };
 export const tape = (color, style = '') => `<i class="mt-tape ${esc(color)}" style="${esc(style)}"></i>`;
 export const numSticker = (n) => `<b class="mt-no">${esc(n)}</b>`;
 
 // ポラロイド：写真（なければ名前とイラスト）＋手書きの名前。少し傾ける
-export function polaroid({ n, name, kind, label = '', photo, tilt = 0, tapeColor = 'mint', style = '' }) {
+export function polaroid({ n, name, kind, label = '', photo, tilt = 0, tapeColor = 'mint', style = '', iconPx = 104 }) {
   const src = safeSrc(photo);
   const lab = label && !['なし', 'その他'].includes(label) ? `<span>${esc(label)}</span>` : '';
   const body = src
     ? `<img class="mt-ph" src="${esc(src)}" alt="">`
-    : `<div class="mt-ph mt-noph">${iconSvg(kind)}${lab}</div>`;
+    : `<div class="mt-ph mt-noph">${iconSvg(kind, iconPx)}${lab}</div>`;
   return `<figure class="mt-pol" style="transform:rotate(${tilt}deg);${esc(style)}">${tape(tapeColor)}${body}${numSticker(n)}<figcaption>${esc(name)}</figcaption></figure>`;
 }
 
 // 一番下の帯（ロゴ・一言・QR）。毎回かならず入る
 export function brandFooter({ logoSrc = '/logo.png', line = 'このしおりはTabibiで作りました', qrSvg = '', qrNote = 'アプリはこちら', height = 250 }) {
-  return `<footer class="mt-foot" style="height:${Number(height) || 250}px"><div class="mt-brand"><img class="mt-logo" src="${esc(safeSrc(logoSrc) || '/logo.png')}" alt="Tabibi"><p class="mt-line">${esc(line)}</p></div><div class="mt-qr">${qrSvg}<span>${esc(qrNote)}</span></div></footer>`;
+  return `<footer class="mt-foot" style="height:${Number(height) || 250}px"><div class="mt-brand"><img class="mt-logo" height="76" style="height:76px;width:auto" src="${esc(safeSrc(logoSrc) || '/logo.png')}" alt="Tabibi"><p class="mt-line">${esc(line)}</p></div><div class="mt-qr">${qrSvg}<span>${esc(qrNote)}</span></div></footer>`;
 }

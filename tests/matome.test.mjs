@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { matomeHtml, layout, MATOME_SIZE } from '../app/note/matome/render.js';
 import { safeSrc, esc, iconKind } from '../app/note/matome/kit.js';
-import { bboxOf, fitBbox, makeProjector, overpassQuery, parseOverpass, cuteMapSvg, OSM_CREDIT } from '../app/lib/osmmap.js';
+import { fetchOsm, bboxOf, fitBbox, makeProjector, overpassQuery, parseOverpass, cuteMapSvg, OSM_CREDIT } from '../app/lib/osmmap.js';
 
 // 見本（画面の確認用）。写真は public にある見本の絵で代用、道は見本の格子
 const SPOTS = [
@@ -115,4 +115,22 @@ test('OpenStreetMap の問い合わせと読み取り', () => {
     { type: 'node', lat: 1, lon: 1 }, { type: 'way', tags: { highway: 'x' } },
   ] });
   assert.equal(r.roads.length, 1); assert.equal(r.roads[0].big, true); assert.equal(r.water.length, 1); assert.equal(r.parks.length, 1);
+});
+
+test('画像にしても飾りが広がらない：シール・イラスト・QR の svg に width・height が px で入っている', () => {
+  const html = matomeHtml({ title: 't', spots: SPOTS });
+  const svgs = html.match(/<svg [^>]*>/g) || [];
+  assert.ok(svgs.length >= 5);
+  for (const s of svgs) { assert.match(s, /\swidth="\d+(\.\d+)?"/, s); assert.match(s, /\sheight="\d+(\.\d+)?"/, s); }
+  assert.match(html, /class="mt-stk" style="left:52px;top:34px;width:84px;transform:rotate\(-14deg\);height:84px"><svg [^>]*width="84" height="84"/);
+});
+
+test('地図：1か所が失敗しても別のサーバーで取れれば使う・全部だめなら null', async () => {
+  const b = bboxOf(SPOTS.slice(0, 2));
+  const ok = { elements: [{ type: 'way', tags: { highway: 'primary' }, geometry: [{ lat: 1, lon: 1 }, { lat: 2, lon: 2 }] }] };
+  const f = async (url) => (url.includes('overpass-api.de') ? { ok: false, status: 429 } : { ok: true, json: async () => ok });
+  const d = await fetchOsm(b, f);
+  assert.equal(d.roads.length, 1);
+  const bad = async () => ({ ok: true, json: async () => ({ remark: 'runtime error: timed out', elements: [] }) });
+  assert.equal(await fetchOsm(b, bad), null);
 });
