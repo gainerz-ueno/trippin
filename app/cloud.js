@@ -1,6 +1,7 @@
 'use client';
 // ログイン（Googleでログイン）と、候補・行ったのお店／設定／写真のクラウド保存（Supabase）
-import { createClient } from '@supabase/supabase-js';
+// 2026-12-29 Supabase をやめ、同じサイトの /api/sb/（Cloudflare の D1・R2）を使う。書き方は supabase-js と同じ
+import { createClient } from './lib/cfsupa/client.mjs';
 import { photoHooks, listPhotos, listAllPhotos, setCloudId, putFromCloud } from './photos';
 
 import { SUPABASE_URL, SUPABASE_KEY } from './lib/supabase-public';

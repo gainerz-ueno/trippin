@@ -1,0 +1,26 @@
+# テスト用（https://trippin-tameshi.cer-alerts.workers.dev）に公開する（2026-12-29 全部 Cloudflare 一本）
+# cloudflare-only の枝に入れると動く。本番（trippin）には触らない
+name: テスト用に公開
+on:
+  push:
+    branches: [cloudflare-only]
+  workflow_dispatch:
+concurrency:
+  group: deploy-tameshi
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: 公開（テスト用）
+        run: npm run deploy:tameshi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: b0dd4dece6edaa89f57a69ea1c7e5f38

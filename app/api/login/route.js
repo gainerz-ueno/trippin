@@ -1,5 +1,6 @@
 // パスワードを確かめて、合っていればログインの印（クッキー）を渡す
 import { SUPABASE_URL, SUPABASE_KEY } from '../../lib/supabase-public.js';
+import { sbFetch } from '../../lib/sb-fetch.js';
 import { lockKey, lockLeftMs, applyFail, clientIp } from '../../lib/loginsafety.mjs';
 
 async function tokenFor(pw) {
@@ -26,7 +27,7 @@ const fails = new Map();
 async function rpc(fn, key) {
   if (process.env.TABIBI_MOCK === '1') return null;
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    const r = await sbFetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
       method: 'POST',
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'content-type': 'application/json' },
       body: JSON.stringify({ key }),

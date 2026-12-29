@@ -6,6 +6,17 @@ import { Container } from '@cloudflare/containers';
 import { DurableObject } from 'cloudflare:workers';
 import handler from '../.open-next/worker.js';
 import { handleWs, handleStatus, handleShopbot } from './call.js';
+// 2026-12-29 Supabase の代わり（D1・R2）。画面は /api/sb/、サーバーの処理は app/lib/sb-fetch.js から同じ Worker の中で呼ぶ
+import { supa, EXTRA_SCHEMA } from './supa-config.mjs';
+
+let schemaReady = null;
+function prepare(env) {
+  globalThis.__TABIBI_SUPA = supa;
+  globalThis.__TABIBI_ENV = env;
+  // 元の Supabase に無かった表（おみやげ・旅の予定）を、無ければ作る（1つの Worker で1回だけ）
+  if (!schemaReady && env.DB) schemaReady = env.DB.exec(EXTRA_SCHEMA.trim()).catch((e) => { schemaReady = null; console.error('schema', e); });
+  return schemaReady;
+}
 
 export class NoteAi extends Container {
   defaultPort = 8080;
@@ -34,6 +45,7 @@ export class NoteAi extends Container {
 // 長くつなぎっぱなしにする通話は、打ち切られにくい Durable Object で受け持つ
 export class CallRoom extends DurableObject {
   async fetch(request) {
+    await prepare(this.env);
     return handleWs(request, this.env, this.ctx);
   }
 }
@@ -42,6 +54,8 @@ export default {
   async fetch(request, env, ctx) {
     // お店の写真（/api/photo）の転送先は、Vercel のときと同じく1日覚えておく（Google に何度も取りに行かず、費用を抑える）
     const url = new URL(request.url);
+    await prepare(env);
+    if (url.pathname.startsWith('/api/sb/')) return supa.handle(request, env, ctx);
     // タビビコール：電話の会話と電話の状態（Twilio から来る。中身は cloudflare/call.js）
     if (url.pathname === '/call/ws') {
       const c = url.searchParams.get('c') || '';
