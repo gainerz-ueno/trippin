@@ -29,6 +29,11 @@
     "bindings": [{ "name": "NOTEAI", "class_name": "NoteAi" }, { "name": "CALLROOM", "class_name": "CallRoom" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["NoteAi"] }, { "tag": "v2", "new_sqlite_classes": ["CallRoom"] }],
+  // 本番のデータ（2026-12-29 Supabase から移した。社長「進めて」）
+  "d1_databases": [{ "binding": "DB", "database_name": "trippin", "database_id": "7ac68ae0-1e91-4a36-ac30-94338ceaa0d9" }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "trippin" }],
+  // 秘密でない設定。Google ログインの秘密の方（GOOGLE_CLIENT_SECRET）はシークレットに入れる
+  "vars": { "SITE_URL": "https://tabibi.jp", "GOOGLE_CLIENT_ID": "976599032840-ggdb1bfkfeno4rrodfcv2lssmv0ivc0e.apps.googleusercontent.com" },
   // テスト用（2026-12-29 全部 Cloudflare 一本）。https://trippin-tameshi.cer-alerts.workers.dev
   // Supabase から写した本物のデータ（D1 trippin-tameshi・R2 trippin-tameshi）で動かす。本番（上）はまだ Supabase のまま
   "env": {
