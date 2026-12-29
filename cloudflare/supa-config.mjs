@@ -53,7 +53,7 @@ async function callBySecret(ctx, cid, secret) {
 const jsonOf = (v, d) => { if (v === null || v === undefined) return d; if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch { return d; } };
 
 export const supa = createSupa({
-  auth: { appName: 'Tabibi', mailFrom: 'no-reply@tabibi.app', mailFromName: 'Tabibi' },
+  auth: { allowSignup: false, appName: 'Tabibi', mailFrom: 'no-reply@tabibi.app', mailFromName: 'Tabibi' },
   tables: {
     items: { pk: ['user_id', 'id'], json: ['data'], ...own('items', { insert: sizeCheck(300000), update: (ctx, old, p) => { delete p.user_id; return p; }, touch: true }) },
     settings: { pk: ['user_id'], json: ['data'], ...own('settings', { touch: true }) },

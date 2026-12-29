@@ -37,6 +37,8 @@
       "workers_dev": true,
       "vars": {
         "SITE_URL": "https://trippin-tameshi.cer-alerts.workers.dev",
+        // Google ログインの番号（公開してよい番号。秘密の方 GOOGLE_CLIENT_SECRET は社長がシークレットに入れる）
+        "GOOGLE_CLIENT_ID": "976599032840-ggdb1bfkfeno4rrodfcv2lssmv0ivc0e.apps.googleusercontent.com",
         // 同じ Worker の中のつなぎ（app/lib/sb-fetch.js）だけが見る印。外からは使えないので秘密ではない
         "SUPABASE_SERVICE_ROLE_KEY": "internal-admin"
       },
