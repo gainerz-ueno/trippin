@@ -5,6 +5,7 @@
 // 鍵は Cloudflare のシークレット（STRIPE_SECRET_KEY・SUPABASE_SERVICE_ROLE_KEY）。画面やログに出さない
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-public';
+import { sbFetch } from './sb-fetch.js';
 import { MOCK } from './gfetch';
 
 export const PACK = { yen: 1000, points: 150 }; // 1回の購入
@@ -14,7 +15,7 @@ export function envOf() {
 }
 
 async function rpcUser(fn, token, body = {}) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+  const r = await sbFetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
     method: 'POST',
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     body: JSON.stringify(body),
@@ -50,7 +51,7 @@ export const myPoints = (token) => rpcUser('my_points', token);
 export async function service(path, { method = 'GET', body, prefer } = {}) {
   const key = envOf().SUPABASE_SERVICE_ROLE_KEY;
   if (!key) return { ok: false, status: 503 };
-  const r = await fetch(`${SUPABASE_URL}${path}`, {
+  const r = await sbFetch(`${SUPABASE_URL}${path}`, {
     method,
     headers: { apikey: key, ...(key.startsWith('sb_secret_') ? {} : { Authorization: `Bearer ${key}` }), 'content-type': 'application/json', ...(prefer ? { Prefer: prefer } : (/\/rpc\//.test(path) ? {} : { Prefer: 'return=minimal' })) },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -79,7 +80,7 @@ export async function stripe(path, params, method = 'POST') {
 
 // ログインしている人の ID（Supabase で確かめる）
 export async function userOf(token) {
-  const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` }, cache: 'no-store', signal: AbortSignal.timeout(8000) }).catch(() => null);
+  const r = await sbFetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` }, cache: 'no-store', signal: AbortSignal.timeout(8000) }).catch(() => null);
   if (!r || !r.ok) return null;
   const u = await r.json().catch(() => null);
   return u?.id ? u : null;

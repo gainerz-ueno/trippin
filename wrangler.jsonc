@@ -28,5 +28,22 @@
   "durable_objects": {
     "bindings": [{ "name": "NOTEAI", "class_name": "NoteAi" }, { "name": "CALLROOM", "class_name": "CallRoom" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["NoteAi"] }, { "tag": "v2", "new_sqlite_classes": ["CallRoom"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["NoteAi"] }, { "tag": "v2", "new_sqlite_classes": ["CallRoom"] }],
+  // テスト用（2026-12-29 全部 Cloudflare 一本）。https://trippin-tameshi.cer-alerts.workers.dev
+  // Supabase から写した本物のデータ（D1 trippin-tameshi・R2 trippin-tameshi）で動かす。本番（上）はまだ Supabase のまま
+  "env": {
+    "tameshi": {
+      "name": "trippin-tameshi",
+      "workers_dev": true,
+      "vars": {
+        "SITE_URL": "https://trippin-tameshi.cer-alerts.workers.dev",
+        // 同じ Worker の中のつなぎ（app/lib/sb-fetch.js）だけが見る印。外からは使えないので秘密ではない
+        "SUPABASE_SERVICE_ROLE_KEY": "internal-admin"
+      },
+      "d1_databases": [{ "binding": "DB", "database_name": "trippin-tameshi", "database_id": "ff43c485-b134-4cde-9a72-c94f5c368d29" }],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "trippin-tameshi" }],
+      "containers": [{ "class_name": "NoteAi", "image": "./noteai-container/Dockerfile", "image_build_context": ".", "instance_type": "basic", "max_instances": 1 }],
+      "durable_objects": { "bindings": [{ "name": "NOTEAI", "class_name": "NoteAi" }, { "name": "CALLROOM", "class_name": "CallRoom" }] }
+    }
+  }
 }

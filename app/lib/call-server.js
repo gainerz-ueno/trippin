@@ -3,6 +3,7 @@
 // ・TWILIO_FROM：かける側の番号（050番号。届くまではテスト用に確認済みの番号）
 // ・ANTHROPIC_API_KEY：Claude（会話と結果のまとめ）
 import { SUPABASE_URL, SUPABASE_KEY } from './supabase-public.js';
+import { sbFetch } from './sb-fetch.js';
 
 export const CLAUDE_MODEL = 'claude-haiku-5-5'; // 結果のまとめ用
 // 電話の会話のAI：2026-11-22 社長の決定で Sonnet に（Haiku は「今週いっぱい」に来週を聞く・候補を聞かずに切る等が4回に1〜2回あった）
@@ -13,7 +14,7 @@ const NO_THINKING = { type: 'disabled' };
 const noThink = (model) => (/haiku/.test(model) ? NO_THINKING : { type: 'between_tools' });
 
 export function rpc(fn, body, token) {
-  return fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+  return sbFetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
     method: 'POST',
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token || SUPABASE_KEY}`, 'content-type': 'application/json' },
     body: JSON.stringify(body),

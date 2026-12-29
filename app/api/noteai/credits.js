@@ -3,6 +3,7 @@
 // ・draw.js（絵を描く部分・コンテナで動く）からも使う。コンテナの中では Node の決まりで、読み込むファイル名に .js まで書く
 // ・回数は1人1日3回（数えるのはSupabaseの use_ai_credit。失敗したら回数を戻す）
 import { SUPABASE_URL, SUPABASE_KEY } from '../../lib/supabase-public.js';
+import { sbFetch } from '../../lib/sb-fetch.js';
 import { MOCK } from '../../lib/gfetch.js';
 
 export const json = (o, status = 200) => Response.json(o, { status });
@@ -11,7 +12,7 @@ export async function rpc(fn, token, body = {}) {
   // テスト用モード：回数の数え方だけ、にせ物で動かす（本物と同じ回数の決まり）
   if (MOCK) return mockRpc(fn, token, body);
   // つながらないときは「回数を確認できませんでした」として扱う（落ちないように）
-  return fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+  return sbFetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
     method: 'POST',
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     body: JSON.stringify(body),
@@ -41,7 +42,7 @@ const UNLIMITED = new Set(['be07854d-c007-4404-85cd-fddc9867e5ff']);
 export async function isUnlimited(token) {
   if (MOCK) return false;
   try {
-    const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` }, cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    const r = await sbFetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` }, cache: 'no-store', signal: AbortSignal.timeout(8000) });
     if (!r.ok) return false;
     const u = await r.json();
     return UNLIMITED.has(u?.id);

@@ -4,6 +4,7 @@
 // ・鍵が無い／送れないときは、メールを送らずに記録だけ残し、画面は止めない（いつも 200 を返す）
 // ・同じ種類は10分に1回まで（Supabase の log_security_event が判断）
 import { SUPABASE_URL, SUPABASE_KEY } from '../../lib/supabase-public.js';
+import { sbFetch } from '../../lib/sb-fetch.js';
 import { isKind, buildMail, deviceLabel } from '../../lib/loginsafety.mjs';
 
 const FROM = 'Tabibi <noreply@tabibi.jp>';
@@ -11,7 +12,7 @@ const json = (o) => Response.json(o, { status: 200 });
 const bearer = (req) => (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').slice(0, 4000);
 
 async function sb(path, token, body) {
-  return fetch(`${SUPABASE_URL}${path}`, {
+  return sbFetch(`${SUPABASE_URL}${path}`, {
     method: body ? 'POST' : 'GET',
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,

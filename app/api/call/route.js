@@ -8,6 +8,7 @@ import { gfetch, MOCK } from '../../lib/gfetch';
 import { CALL_BLOCK_SEC, CALL_MAX_BLOCKS, GREETING, VOICE, cleanRequest, langOfPhone, toE164 } from '../../lib/call';
 import { rpcJson, randomSecret, relayTwiml, twilioCreateCall, callUpdate } from '../../lib/call-server';
 import { SUPABASE_URL, SUPABASE_KEY } from '../../lib/supabase-public';
+import { sbFetch } from '../../lib/sb-fetch.js';
 import { service, userOf } from '../../lib/points';
 
 const json = (o, status = 200) => Response.json(o, { status });
@@ -48,7 +49,7 @@ export async function GET(req) {
   if (MOCK) return mockGet(id);
   if (id) {
     if (!/^[0-9a-f-]{36}$/.test(id)) return json({ error: '電話の指定が正しくありません' }, 400);
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/calls?id=eq.${id}&select=id,created_at,place_name,lang,request,status,outcome,result,transcript,duration,charged,tickets,is_test`, {
+    const r = await sbFetch(`${SUPABASE_URL}/rest/v1/calls?id=eq.${id}&select=id,created_at,place_name,lang,request,status,outcome,result,transcript,duration,charged,tickets,is_test`, {
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
       cache: 'no-store',
       signal: AbortSignal.timeout(10000),
@@ -61,7 +62,7 @@ export async function GET(req) {
   const c = await rpcJson('my_call_credits', {}, token);
   if (c.status === 401 || c.status === 403) return json({ error: 'Googleでログインしてください' }, 401);
   if (!c.ok || !c.data) return json({ error: '回数を確認できませんでした（運営者の設定待ちの可能性があります）' }, 500);
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/calls?select=id,created_at,place_id,place_name,status,outcome,result,is_test&order=created_at.desc&limit=20`, {
+  const r = await sbFetch(`${SUPABASE_URL}/rest/v1/calls?select=id,created_at,place_id,place_name,status,outcome,result,is_test&order=created_at.desc&limit=20`, {
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
     cache: 'no-store',
     signal: AbortSignal.timeout(10000),
