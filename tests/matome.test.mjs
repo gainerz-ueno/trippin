@@ -28,7 +28,7 @@ test('まとめ画像：ロゴ・一言・QR・出典がかならず入る（ス
   assert.deepEqual(MATOME_SIZE, { w: 1080, h: 1920 });
   const html = matomeHtml({ title: 'バンコクの旅', spots: SPOTS, osm: sampleOsm(bboxOf(SPOTS)) });
   assert.match(html, /<footer class="mt-foot"/);
-  assert.match(html, /<img class="mt-logo" src="\/logo\.png" alt="Tabibi">/);
+  assert.match(html, /<img class="mt-logo"[^>]* src="\/logo\.png" alt="Tabibi">/);
   assert.match(html, /このしおりはTabibiで作りました/);
   assert.match(html, /<svg class="mt-qrsvg"[^>]*aria-label="Tabibiのダウンロード用QRコード"/);
   assert.ok(html.includes(OSM_CREDIT));
